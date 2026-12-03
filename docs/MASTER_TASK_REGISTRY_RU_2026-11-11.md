@@ -27325,3 +27325,22 @@ Issue #31 на GitHub относится к HTTP 404 Variant automation и не 
 - Существующая Issue #31 посвящена Variant HTTP 404, а не MCP; она оставлена открытой и не переименована. MCP-результат обновлён только в её прежнем перекрёстном комментарии. Новая Issue/дубликат не создавались.
 
 **Окончательное решение:** оставаться `PARTIAL` до свежего непрерывного end-to-end чтения из доступного ChatGPT MCP: каталог N/N, все показатели 4H N/N с независимыми cp4h статусами, содержимое всех read-разделов, длительность/вызовы/размеры и проверенная модельная идентификация. Никакие пустые/просроченные/неподтверждённые данные не засчитываются как успешное покрытие.
+
+
+---
+
+<a id="mcp-live-4h-20261203"></a>
+### Live follow-up — 03.12.2026 09:43 CET (08:43:09 UTC)
+
+This supersedes only the earlier same-day statement that the fresh overview was still pending. The completed snapshot is now pinned and read end-to-end through the ChatGPT-connected snapshot route:
+
+- Revision `1c1cb8a5330d5c86236d2d4fad66d6215f54f75c80a7ad57a03c7e4c38f65a26`, `generated_at=2026-12-03T08:43:09.452530+00:00`; 120/120 rows: 112 stocks, 2 ETFs, 6 benchmarks. Three pages (50/50/20) returned the same revision and timestamp. End-to-end sequence from the first deferred-read request through the three data pages: 28.8 s and 6 MCP calls (three initial/poll responses, then three pinned data pages). Transferred page text: 287,816 characters / 302,059 UTF-8 bytes. The earlier completed direct route measured 0.516 s server time; that number is not the wall time for this paginated run.
+- Identity fields (ISIN/ticker/source/symbol/venue/currency/last-close) were present for 112/112 stock rows; the 8 non-stock rows did not all have these fields. Source was `gettex_chart` on 113 rows and UNKNOWN on 7.
+- No row had `ohlcv.complete=true`. Numeric values for all five OHLCV fields were present on 10 rows, but those bars were still marked incomplete. All 9 listed indicators plus support/resistance were non-null on 5/120 rows; at least one indicator was non-null on 8/120.
+- Independent gates across the 120 rows: chart_ready true 10 / false 104 / null 6; analysis_ready true 8 / false 106 / null 6; signal_ready true 0 / false 114 / null 6; trade_ready true 0 / false 114 / null 6. Quality state: 112 UNCONFIRMED and 8 UNKNOWN. No READY was inferred from the presence of partial indicator values.
+- Missing-reason counts are per output field, not unique instruments or unique candle errors: stale input revision 1,134; no current chart proof 416; no saved 4H assessment 90; expired assessment 12; no closed-input proof 22; no current CP4H fact 3.
+- The compact overview target was met for this completed pass: 120 rows in 28.8 s, below the 1–2 minute target, without stale fallback. It does **not** meet the separate all-metrics N/N acceptance: complete current OHLCV is 0/120 and full indicator+levels is 5/120. The gates remain fail-closed.
+- The external connector's `stock_monitor_list_instruments` wrapper rejected `view=overview_4h` and capped `limit` at 50 during schema validation; no server request was made for that rejected call. Its snapshot route `/@overview4h` successfully delivered the three pages. This wrapper constraint therefore adds pagination rather than removing the data route.
+- Fresh health at 08:45:24 UTC showed Bridge RUNNING, same instance, snapshot age 41 s, CP attempts 18 / accepted 17 / rejected 0 / failed 0; a new automatic cycle was 29/120 at 08:46:39 UTC. In the same window `/@freshness` became AVAILABLE; `/@summary` and `/@archives` still returned INDETERMINATE on two reads each, not empty results.
+
+**Status remains PARTIAL.** Full read-through of all 24 registered read sections and all archived rows is not proven. The 4H gate evidence, V5 attribution test result and all remaining coverage limits from the entry above still apply.
