@@ -27344,3 +27344,10 @@ This supersedes only the earlier same-day statement that the fresh overview was 
 - Fresh health at 08:45:24 UTC showed Bridge RUNNING, same instance, snapshot age 41 s, CP attempts 18 / accepted 17 / rejected 0 / failed 0; a new automatic cycle was 29/120 at 08:46:39 UTC. In the same window `/@freshness` became AVAILABLE; `/@summary` and `/@archives` still returned INDETERMINATE on two reads each, not empty results.
 
 **Status remains PARTIAL.** Full read-through of all 24 registered read sections and all archived rows is not proven. The 4H gate evidence, V5 attribution test result and all remaining coverage limits from the entry above still apply.
+
+
+#### Дополнительные live-маршруты, 03.12.2026
+
+Через ChatGPT MCP дополнительно прочитаны: `/@publication` (AVAILABLE), `/@catalog` (120 записей), `/@freshness` (AVAILABLE, первая страница), `/@dq-evidence/US0378331005/0` (AVAILABLE, 15 пунктов на этой странице), revision diagnostics (структурированные revision events) и decision journal (структурированные рекомендации). Корневые страницы 12 перечисленных в предыдущем follow-up `/@read` dataset-разделов были доступны; карта покрытия тоже доступна извне и содержит 21 feature row.
+
+`/@summary` и `/@archives` остались `INDETERMINATE` при повторных чтениях: данных о завершённой полной странице нет, и считать эти разделы прочитанными нельзя. Включая эти два раздела, полный post-restart content-read всех 24 зарегистрированных read-разделов и всех архивных записей не доказан. Внешний list-instruments schema по-прежнему не принимает параметр `view=overview_4h`; успешный end-to-end обход выполнен через paged `/@overview4h`.
