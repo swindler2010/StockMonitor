@@ -27351,3 +27351,22 @@ This supersedes only the earlier same-day statement that the fresh overview was 
 Через ChatGPT MCP дополнительно прочитаны: `/@publication` (AVAILABLE), `/@catalog` (120 записей), `/@freshness` (AVAILABLE, первая страница), `/@dq-evidence/US0378331005/0` (AVAILABLE, 15 пунктов на этой странице), revision diagnostics (структурированные revision events) и decision journal (структурированные рекомендации). Корневые страницы 12 перечисленных в предыдущем follow-up `/@read` dataset-разделов были доступны; карта покрытия тоже доступна извне и содержит 21 feature row.
 
 `/@summary` и `/@archives` остались `INDETERMINATE` при повторных чтениях: данных о завершённой полной странице нет, и считать эти разделы прочитанными нельзя. Включая эти два раздела, полный post-restart content-read всех 24 зарегистрированных read-разделов и всех архивных записей не доказан. Внешний list-instruments schema по-прежнему не принимает параметр `view=overview_4h`; успешный end-to-end обход выполнен через paged `/@overview4h`.
+
+
+---
+
+<a id="mcp-live-postcp-20261203"></a>
+### Post-CP acceptance snapshot — 03.12.2026 09:59:11 CET (08:59:11 UTC)
+
+After a fully calculated/accepted CP run (health at 08:58:19 UTC: attempts 24, accepted 24, rejected 0, failed 0; 120/120 calculated), a new pinned ChatGPT-MCP `/@overview4h` read completed:
+
+- Revision `2040a88ba091f3dc1ccee193278ec3dca7d611617fdc4605abd8b1c0c49af76f`; 120/120 rows (112 stocks, 2 ETFs, 6 benchmarks), one generated_at `2026-12-03T08:59:11.193914+00:00`, three pages 50/50/20.
+- End-to-end wall time was 33.865 s and seven calls: four deferred-read/poll calls followed by the ready page 0 and two continuation pages. Three page bodies totalled 287,578 characters / 301,821 UTF-8 bytes. Same revision and timestamp on all pages; no page/transport errors.
+- Identity keys were complete on 112 stock rows. Data-quality state was UNCONFIRMED for all 112 stocks and UNKNOWN for the 8 non-stock rows.
+- Independent gates: chart_ready 10 true / 104 false / 6 null; analysis_ready 8 true / 106 false / 6 null; signal_ready 0 true / 114 false / 6 null; trade_ready 0 true / 114 false / 6 null.
+- Complete OHLCV bars: 0/120. All nine indicators plus support/resistance were present on 7/120; any indicator on 8/120. All numeric OHLCV fields existed on 10/120, but each such row still failed the explicit completeness flag.
+- Missing-reason counts are per output field (not unique instruments/errors): stale input revision 1,122; no current chart proof 416; no saved 4H assessment 90; expired assessment 24; no closed-input proof 22; no current CP4H fact 1. This newer result still does not satisfy full current metrics N/N; source/quality gates remain unchanged.
+
+A bounded individual Apple/4H `read_analytics` command also completed via the ChatGPT MCP command-status route. Its root reports a 353,223-byte nested result; exact internal `_calculation_timing.compute_seconds=12.796`. Only the response root and first metadata page were expanded, not the full nested result, to avoid transferring the large payload. The API showed the calculation result is async/paged; this is one instrument, not an N/N detail sweep.
+
+**Decision remains PARTIAL.** The compact mass overview target is met in this completed run (<1 minute end-to-end including polls), but fresh full OHLCV/indicators are not present for all rows, and full post-restart traversal of every archive/read section is still not proven. No market data, DQ evidence, accounts, position, strategy, risk, or trading permission was changed.
