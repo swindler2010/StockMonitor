@@ -27370,3 +27370,18 @@ After a fully calculated/accepted CP run (health at 08:58:19 UTC: attempts 24, a
 A bounded individual Apple/4H `read_analytics` command also completed via the ChatGPT MCP command-status route. Its root reports a 353,223-byte nested result; exact internal `_calculation_timing.compute_seconds=12.796`. Only the response root and first metadata page were expanded, not the full nested result, to avoid transferring the large payload. The API showed the calculation result is async/paged; this is one instrument, not an N/N detail sweep.
 
 **Decision remains PARTIAL.** The compact mass overview target is met in this completed run (<1 minute end-to-end including polls), but fresh full OHLCV/indicators are not present for all rows, and full post-restart traversal of every archive/read section is still not proven. No market data, DQ evidence, accounts, position, strategy, risk, or trading permission was changed.
+
+
+#### 08.12.2026 20:23 CET — Variant/MCP: live 4H после перезапуска (PARTIAL)
+
+Фактический прямой вызов Stock Monitor MCP прочитал текущий overview_4h на instance 4e5c71925f24492e62815ac263b006cb (Stock Monitor 0.17-dev, MCP API revision 2, Bridge RUNNING). Ответ AVAILABLE, 165/165 строк, revision e7e7643929676c35ba0060ca5512ac8cdb9989346a9395a9e1af15d3f5ce3e12, generated_at 2026-12-08T19:20:39.767052Z, размер ответа 379055 байт. Каталог: 128 акций, 24 ETF, 13 benchmark. Этот результат подтверждает полноту строк каталога/проекции, но не полноту данных свечей. Изолированное время и количество MCP-вызовов для этой публикации не были надёжно зафиксированы и остаются UNKNOWN.
+
+В 128 строках акций значения EMA10, EMA30, RSI, MACD, MACD signal, ATR, среднего объёма, относительного объёма и объёма присутствуют только в 1 строке на каждый показатель. Среди всех 165 строк OHLCV: 0 COMPLETE, 1 INCOMPLETE, 164 MISSING. Независимые статусы CP4H: chart_ready 1, analysis_ready 1, signal_ready 0, trade_ready 0. Качество: 128 UNCONFIRMED и 37 UNKNOWN. Свежесть: CURRENT_PROOF 1, STALE_INPUT_REVISION 127, UNKNOWN 35, NO_CLOSED_INPUT_PROOF 2. Причины перекрываются: CP4H_ASSESSMENT_STALE_INPUT_REVISION затрагивает 127 строк, NO_CURRENT_CHART_PROOF 129, NO_SAVED_4H_ASSESSMENT 35, CP4H_ASSESSMENT_NO_CLOSED_INPUT_PROOF 2. Это статусы и неполнота доказательств, а не утверждение о физически неверных OHLCV.
+
+Полный статус Variant прочитан постранично на том же instance: PARTIAL, report_id 1c0173c39cf452dff7cd2cb2, report_saved=true, current=true на момент чтения, logic revision 3, generated_at 2026-12-08T19:17:21Z, expires_at 2026-12-08T20:17:21Z, read_only=true и execution_permission=false; stale_reasons пуст. В окне подтверждены статус PARTIAL, наличие всех семи вкладок и отображение таблицы портфеля; полное функциональное переключение всех семи вкладок этим осмотром не подтверждено.
+
+Реестр покрытия, ранее полностью пройденный на том же экземпляре: 26 функций, 25 read sections, 19 MCP tools, 319 production-модулей; unclassified/unmapped = 0. Это доказывает покрытие реестра, а не доступность каждой функции через MCP.
+
+Открытые ограничения Variant по последнему фактическому чтению: глобальный поиск ограничен сохранённым каталогом СМ; свежая полная идентификация ETF и полные составы не подтверждены; новости хранятся локально, оценка их влияния не выполняется; buy plan остаётся WAIT при устаревших Ask/Bid и несохранённых fundamentals. Общая задача PARTIAL, не COMPLETE. Для продвижения нужны актуальные качественные 4H данные/доказательства, доступные фундаментальные и рыночные данные, а также функциональная приёмка всех вкладок и полного MCP-покрытия.
+
+Никакие сделки, позиции, счета, балансы, торговые разрешения, стратегии или расписания не менялись.
