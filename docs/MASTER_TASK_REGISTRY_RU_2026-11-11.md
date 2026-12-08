@@ -27385,3 +27385,12 @@ A bounded individual Apple/4H `read_analytics` command also completed via the Ch
 Открытые ограничения Variant по последнему фактическому чтению: глобальный поиск ограничен сохранённым каталогом СМ; свежая полная идентификация ETF и полные составы не подтверждены; новости хранятся локально, оценка их влияния не выполняется; buy plan остаётся WAIT при устаревших Ask/Bid и несохранённых fundamentals. Общая задача PARTIAL, не COMPLETE. Для продвижения нужны актуальные качественные 4H данные/доказательства, доступные фундаментальные и рыночные данные, а также функциональная приёмка всех вкладок и полного MCP-покрытия.
 
 Никакие сделки, позиции, счета, балансы, торговые разрешения, стратегии или расписания не менялись.
+
+
+#### 08.12.2026 20:32 CET — SC CLI GETTEX candlesticks: read-only sample
+
+После завершения пользовательского входа Scalable CLI выполнил whoami --json: ok=true, session.local_read_only=true. Один read-only запрос candlesticks для Apple (ISIN US0378331005), timeframe intraday, source MUNC, currency EUR вернул 77 баров. Первая показанная граница 2026-12-08T06:30–06:40Z, последняя 19:10–19:20Z. Ответ содержит только OHLC и границы интервалов; поля volume нет. Это подтверждает доступ к отдельному ценовому ряду MUNC/GETTEX на одном инструменте и дне, но не массовую доступность и не полную сверку N/N.
+
+Scalable CLI documentation confirms source aliases gettex/MUNC, OHLC-only fields, no automatic source substitution, and operation-specific rate limits whose fixed thresholds are not published; rate_limited responses must honor their retry delay. См. https://github.com/ScalableCapital/scalable-cli/blob/main/public-docs/commands.md и https://github.com/ScalableCapital/scalable-cli/blob/main/public-docs/automation.md.
+
+Поэтому данные этого CLI могут служить отдельным price-only reference, но не могут заполнить volume, средний/относительный объём или пройти существующий OHLCV quality gate. В БД, свечи Stock Monitor, CP, торговые данные и настройки ничего не записывалось. Следующий безопасный шаг — только контролируемая сверка с сохранённым GETTEX рядом, когда для конкретного ISIN найден общий интервал; автоматический массовый импорт без объёма не выполнялся.
