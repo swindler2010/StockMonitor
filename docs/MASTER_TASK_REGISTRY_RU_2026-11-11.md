@@ -27394,3 +27394,28 @@ A bounded individual Apple/4H `read_analytics` command also completed via the Ch
 Scalable CLI documentation confirms source aliases gettex/MUNC, OHLC-only fields, no automatic source substitution, and operation-specific rate limits whose fixed thresholds are not published; rate_limited responses must honor their retry delay. См. https://github.com/ScalableCapital/scalable-cli/blob/main/public-docs/commands.md и https://github.com/ScalableCapital/scalable-cli/blob/main/public-docs/automation.md.
 
 Поэтому данные этого CLI могут служить отдельным price-only reference, но не могут заполнить volume, средний/относительный объём или пройти существующий OHLCV quality gate. В БД, свечи Stock Monitor, CP, торговые данные и настройки ничего не записывалось. Следующий безопасный шаг — только контролируемая сверка с сохранённым GETTEX рядом, когда для конкретного ISIN найден общий интервал; автоматический массовый импорт без объёма не выполнялся.
+
+
+<a id="mcp-compact-mass-read-20261210"></a>
+#### 10.12.2026 — MCP: compact mass reads and bounded page leases (PARTIAL)
+
+**Scope and status.** Local changes in Stock Monitor 0.17-dev improve long read-only MCP sessions: each successful continuation renews the 120-second idle page lease, with a 900-second hard cap; the pinned revision/content never changes. Snapshot schema locally allows up to 200 only for `/@catalog` and `/@overview4h`; server validation keeps ordinary pages at 50. For an instrument without a saved 4H assessment, `cp4h.validity` now returns independent `UNKNOWN` values for chart/analysis/signal/trade instead of the wrong scalar string. This is a local patch and is **not yet loaded into the active MCP process**.
+
+**Validation.** 69/69 targeted regressions pass: `test_mcp_mass_read`, `test_issue22_mcp`, `test_mcp_server_transport`. Tests include active-page renewal, hard expiry, same-revision continuation, legacy positional clock-argument compatibility, and rejecting >50-row limits on every non-compact route. No account, position, strategy, trading settings or candle data was changed; manual candle repairs: 0.
+
+**Live read-only evidence.** The compact catalog returned 168/168 rows in one call. A pinned 4H overview returned 168/168 rows in 3 MCP calls, 414,528 UTF-8 bytes and about 13.1 seconds end-to-end (the overview builder itself reported 0.437 seconds); the materialized CP4H projection was 156/156, with 0 stale cache rows. Thirteen output rows explicitly lacked a saved 4H assessment. Only 2 rows contained exact full OHLCV with current chart proof; other values were left missing with reasons, not synthesized. Complete source identity fields were available for 155/168 rows; missing identity was not inferred. The live connector still rejects explicit `limit=200` with its old maximum of 50; the compact root alias works when the limit is omitted.
+
+**Remaining blocker.** During separate reads the instance ID changed; the successful 4H pass stayed pinned to one revision, but the latest health showed Bridge RUNNING with diagnostic pipeline 45/168. No restart was attempted. The live MCP schema and scalar-UNKNOWN correction still need a normal reload and post-reload verification. This stage is PARTIAL; health alone is not acceptance, and incomplete/stale 4H data remains incomplete/stale.
+
+<a id="mcp-live-verification-20261211"></a>
+#### 11.12.2026 — Live MCP recheck: compact catalog and 4H overview (PARTIAL)
+
+**Live connection.** Stock Monitor 0.17-dev, MCP API revision 2, Bridge RUNNING, instance `d4586525b1956177d298abcbb4511837`. The active adapter reported transport `bounded-mcp-stdio-20261126-r3`, 19 methods, `read_access.rejected=0`, and `audit_failures=0`. Health alone is not a data-read acceptance.
+
+**Compact catalog.** Actual MCP `stock_monitor_list_instruments(view=compact, limit=200)` returned a complete 168/168 catalogue in one call (155 stocks, 13 benchmarks). Saved identities remain explicitly unverified listings.
+
+**4H overview.** Actual MCP returned a pinned 168/168 overview under revision `f7dc88e6925fcb55ce22b3bf33b5596c460cce1f559fa174e2346c1410058f07`, generated at `2026-12-11T15:30:49.835436Z` (16:30:49 CET). The initial request returned INDETERMINATE; polling after the advertised 2 seconds yielded the first page (158 rows), followed by 10 rows on the same revision: 3 MCP calls total. UTF-8 response size was 411,495 bytes; the projection builder reported 0.766 seconds. Every row carried identity, OHLCV/indicator slots, quality/freshness, missing-reason fields, and independent `cp4h` statuses.
+
+**Data limits remain real.** The materialized compact cache had 156/156 rows and 0 stale cache records; that only confirms the cache matches saved assessments. Per-row proof validation found 13 instruments with no saved 4H assessment. Chart validity: 6 CURRENT, 128 STALE_INPUT_REVISION, 9 STALE, 7 EXPIRED, 5 NO_CLOSED_INPUT_PROOF, 13 UNKNOWN. Analysis, signal, and trade each: 130 STALE_INPUT_REVISION, 1 EXPIRED, 2 STALE, 22 NO_CLOSED_INPUT_PROOF, 13 UNKNOWN; READY counts were 0 for each. Across 168 rows, exact OHLCV was COMPLETE for 1, INCOMPLETE for 5, and absent for 162. Non-null EMA10/30, RSI, MACD, MACD signal, ATR, mean/relative volume were 0/168; missing values retain explicit reasons and were not fabricated.
+
+**Disposition.** This confirms the live compact routes and pagination, not complete 4H analytical coverage. No candle, account, position, strategy, or trading-setting writes were made. Keep PARTIAL/open until stale or missing assessments are resolved by the normal evidence-bound process and the required end-to-end coverage is met. This does not resolve the original Variant HTTP 404 in Issue #31.
